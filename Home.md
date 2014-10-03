@@ -8,8 +8,8 @@ MTT Modernization Project
 --------------------------
 
 These pages contain design notes for the MTT Modernization Project.
-* Current Design
-* Proposed Design Sketch
+* [[Current Design|CurrentDesign]]
+* [[Proposed Design Sketch|ProposedDesign]]
 
 
 Old MTT Notes Below...

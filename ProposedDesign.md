@@ -7,4 +7,4 @@ Overall design diagram
 
 ## REST Interfaces
 
- * Reporting [[REST Interface|REST Interface (Reporting Side)]]
+ * Reporting [[REST Interface|REST Interface (Reporting Side)]] - Seen as **_Query_** in the design diagram.

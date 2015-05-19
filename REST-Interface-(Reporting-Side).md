@@ -4,6 +4,7 @@ This page describes the REST interface that faces those MTT tools that need to a
 
 The server is running on a development machine at the following URL:
  * <http://flux.cs.uwlax.edu:9090/>
+ * Latest date available: `2015-04-11 12:31:42`
 
 The interface is broken into three categories of queries:
  * [/fields](#fields) - A listing of the fields available for searching/sorting
@@ -126,3 +127,208 @@ Current limitations:
 }
 ````
 
+## <a name="summary"></a>/summary
+
+**Title:** Search the database and return aggregated data
+
+**URL:** `/summary`
+
+**Method:** POST
+
+**URL Params:** None
+
+**Data Params:**
+
+* `phases`: (**Required**) The phases that you wish to have data for. Accepted values:
+  * `all` All three phases
+  * `install` MPI Install phase only
+  * `test_build` Test Build phase only
+  * `test_run` Test Run phase only
+* `columns`: (**Required**) The columns of data that you wish to be returned (includes pass, fail, etc for the given phase). Column names must be one of the values returned by [/fields](#fields). This is an ordered array of fields that you would like returned.
+* `search`: (**Required**) The search parameters as key/value pairs. The keys must be values returned by [/fields](#fields). The values must be appropriate for that particular key.
+  * Timestamp: `end_timestamp` and `start_timestamp` required to be in the `YYYY-MM-DD HH-MM-SS` format.
+  * Below are a few additional search parameters to help drill down on aggregated groups of data. If set to `1` then the results will only show rows where this field is non-zero.
+    * `mpi_install_pass`
+    * `mpi_install_fail`
+    * `test_build_pass`
+    * `test_build_fail`
+    * `test_run_pass`
+    * `test_run_fail`
+    * `test_run_skip`
+    * `test_run_timed`
+
+* `options`: (_Optional_) 
+  * `count_only` If set to `1` then the query will return a single field containing the count of the number of results that would have been returned. This is useful if you expect a large number of results and want to setup a pagination mechanism.
+  * `limit` If set to a positive value greater than 0 (say `L`) then it will send at most `L` results back.
+  * `offset` If set to a positive value (say `N`) then it will offset `N` results in the dataset before sending back the data. The `limit` and `offset` are useful if paging through a large amount of data.
+
+**Data Params Example:**
+
+````
+{
+    "phases": [
+        "test_run"
+    ],
+    "columns": [
+        "http_username",
+        "platform_name",
+        "platform_hardware",
+        "os_name",
+        "mpi_name",
+        "mpi_version",
+        "bitness",
+        "compiler_name",
+        "compiler_version",
+        "test_suite_name"
+    ],
+    "search": {
+        "compiler_name": "gnu",
+        "end_timestamp": "2014-10-15 22:00:00",
+        "start_timestamp": "2014-10-15 02:00:00"
+    }
+}
+````
+
+**Example JSON Output:**
+
+ * `status` If success then `0` is returned here. If an error occurred then a negative value is returned.
+ * `status_msg` If success then `Success`, if an error then an appropriate error message is provided.
+ * `timing` The amount of time the server took to process the request from when the request was received to when the data was ready to transmit.
+ * `fields` An ordered list of the fields of data being returned. Will include those fields listed in the `columns` search parameter plus any additional pass/fail/skip/... fields necessary for that phase.
+ * `values` A 2D array of rows of data.
+````
+{
+    "status": 0,
+    "status_msg": "Success",
+    "timing": "0:00:01.693510",
+    "fields": [
+        "http_username",
+        "platform_name",
+        "platform_hardware",
+        "os_name",
+        "mpi_name",
+        "mpi_version",
+        "bitness",
+        "compiler_name",
+        "compiler_version",
+        "test_suite_name",
+        "test_run_pass",
+        "test_run_fail",
+        "test_run_skip",
+        "test_run_timed"
+    ],
+    "values": [
+        [
+            "cisco",
+            "cisco-community",
+            "x86_64",
+            "Linux",
+            "ompi-nightly-v1.6",
+            "1.6.6rc1r31736",
+            "64",
+            "gnu",
+            "4.9.1",
+            "ibm",
+            0,
+            0,
+            0,
+            32
+        ],
+        [
+            "cisco",
+            "cisco-community",
+            "x86_64",
+            "Linux",
+            "ompi-nightly-v1.6",
+            "1.6.6rc1r31736",
+            "64",
+            "gnu",
+            "4.9.1",
+            "intel",
+            701,
+            0,
+            0,
+            9
+        ]
+    ]
+}
+````
+
+Example of a failed search:
+````
+{
+    "status": -4,
+    "status_msg": "Validate Error: Invalid 'column' parameter 'compil'.",
+    "timing": "0:00:00.174681",
+    "fields": null,
+    "values": null
+}
+````
+
+## <a name="detail"></a>/detail
+
+**Title:** Search the database and return all of the data found (not aggregated)
+
+**URL:** `/detail`
+
+**Method:** POST
+
+**URL Params:** None
+
+**Data Params:**
+
+See [/summary](#summary) for the data parameters. They are the same for this view of the data.
+
+**Example JSON Output:**
+
+See [/summary](#summary) for the data parameters. They are the same for this view of the data.
+
+````
+{
+    "status": 0,
+    "status_msg": "Success",
+    "timing": "0:00:00.010641",
+    "fields": [
+        "http_username",
+        "platform_name",
+        "platform_hardware",
+        "os_name",
+        "mpi_name",
+        "mpi_version",
+        "compiler_name",
+        "configure_arguments"
+    ],
+    "values": [
+        [
+            "cisco",
+            "cisco-community",
+            "x86_64",
+            "Linux",
+            "ompi-nightly-v1.8",
+            "v1.8.3-37-g9208601",
+            "gnu",
+            "\"CFLAGS=-g -pipe\" --enable-picky --enable-debug --enable-mpirun-prefix-by-default --disable-dlopen"
+        ],
+        [
+            "cisco",
+            "cisco-community",
+            "x86_64",
+            "Linux",
+            "ompi-nightly-v1.8",
+            "v1.8.3-37-g9208601",
+            "gnu",
+            "\"CFLAGS=-g -pipe\" --enable-picky --enable-debug --enable-mpirun-prefix-by-default --with-threads --disable-dlopen"
+        ],
+        [
+            "cisco",
+            "cisco-community mtt-usnic-248",
+            "x86_64",
+            "Linux",
+            "ompi-nightly-trunk",
+            "dev-95-g3d77aba",
+            "gnu",
+            "\"CFLAGS=-g -pipe -m32\" CXXFLAGS=-m32 FFLAGS=-m32 FCFLAGS=-m32 --with-wrapper-cflags=-m32 --with-wrapper-cxxflags=-m32  --with-wrapper-fcflags=-m32  --enable-mpirun-prefix-by-default --disable-dlopen --enable-mpi-cxx"
+        ]
+    ]
+}
+````

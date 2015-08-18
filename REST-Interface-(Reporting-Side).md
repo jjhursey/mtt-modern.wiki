@@ -3,7 +3,7 @@
 This page describes the REST interface that faces those MTT tools that need to access the testing database. Primarily, this means the MTT Reporter.
 
 The server is running on a development machine at the following URL:
- * <http://flux.cs.uwlax.edu:9090/>
+ * <http://flux.cs.uwlax.edu/mtt/api>
  * Latest date available: `2015-04-11 12:31:42`
 
 The interface is broken into three categories of queries:
@@ -278,6 +278,10 @@ Example of a failed search:
 **Data Params:**
 
 See [/summary](#summary) for the data parameters. They are the same for this view of the data.
+* `phases`: (**Required**) The phases that you wish to have data for. Accepted values:
+  * `install` MPI Install phase only
+  * `test_build` Test Build phase only
+  * `test_run` Test Run phase only
 
 **Example JSON Output:**
 

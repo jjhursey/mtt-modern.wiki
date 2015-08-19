@@ -10,6 +10,7 @@ The interface is broken into three categories of queries:
  * [/fields](#fields) - A listing of the fields available for searching/sorting
  * [/summary](#summary) - Perform a search and report aggregated "summary" data
  * [/detail](#detail) - Perform a search and report "detailed" data
+ * [/info](#info) - Get various amounts of information for a specific phase/item.
 
 Current limitations:
  * Does not support performance data
@@ -334,5 +335,56 @@ See [/summary](#summary) for the data parameters. They are the same for this vie
             "\"CFLAGS=-g -pipe -m32\" CXXFLAGS=-m32 FFLAGS=-m32 FCFLAGS=-m32 --with-wrapper-cflags=-m32 --with-wrapper-cxxflags=-m32  --with-wrapper-fcflags=-m32  --enable-mpirun-prefix-by-default --disable-dlopen --enable-mpi-cxx"
         ]
     ]
+}
+````
+
+## <a name="info"></a>/info
+
+**Title:** Get various amounts of information for a specific phase/item.
+
+General information interface currently supports the following:
+ * [/info/runtime](#info_runtime) - A listing of the fields available for searching/sorting
+
+## <a name="info_runtime"></a>/info/runtime
+
+**Title:** Get the average duration (runtime) of a specific phase.
+
+**URL:** `/info/runtime`
+
+**Method:** POST
+
+**URL Params:** None
+
+**Data Params:**
+
+* `phases`: (**Required**) The phases that you wish to have data for. Accepted values:
+  * `install` MPI Install phase only
+  * `test_build` Test Build phase only
+  * `test_run` Test Run phase only
+* `search`: (**Required**) The search parameters as key/value pairs. The keys must be values returned by [/fields](#fields). The values must be appropriate for that particular key.
+  * Timestamp: `end_timestamp` and `start_timestamp` required to be in the `YYYY-MM-DD HH-MM-SS` format. If no timestamp is specified then a 1 year window is selected.
+
+**Data Params Example:**
+
+````
+{
+    "phases": [
+        "test_run"
+    ],
+    "search": {
+        "compiler_name": "gnu",
+        "end_timestamp": "2014-10-15 22:00:00",
+        "start_timestamp": "2014-10-15 02:00:00"
+    }
+}
+````
+
+**Example JSON Output:**
+
+See [/summary](#summary) for the data parameters. They are the same for this view of the data.
+
+````
+{
+    
 }
 ````

@@ -343,7 +343,65 @@ See [/summary](#summary) for the data parameters. They are the same for this vie
 **Title:** Get various amounts of information for a specific phase/item.
 
 General information interface currently supports the following:
+ * [/info/testsuite](#info_testsuite) - A listing of the test names in a test suite
  * [/info/runtime](#info_runtime) - A listing of the fields available for searching/sorting
+
+## <a name="info_testsuite"></a>/info/testsuite
+
+**Title:** Get a listing of the test names in a test suite
+
+**URL:** `/info/testsuite`
+
+**Method:** POST
+
+**URL Params:** None
+
+**Data Params:**
+
+* `search`: (**Required**) The search parameters as key/value pairs. The keys must be values returned by [/fields](#fields). The values must be appropriate for that particular key.
+  * Timestamp: `end_timestamp` and `start_timestamp` required to be in the `YYYY-MM-DD HH-MM-SS` format. If no timestamp is specified then a 1 year window is selected.
+  * `test_suite_name` is a required field.
+
+**Data Params Example:**
+
+````
+{
+    "search": {
+        "end_timestamp": "2015-01-11 01:00:00",
+        "start_timestamp": "2015-01-01 01:00:00",
+        "test_suite_name": "trivial"
+    }
+}
+````
+
+**Example JSON Output:**
+
+The `values` are the list of unique `test_name` value for the specified `test_suite_name`.
+
+````
+{
+    "fields": [
+        "test_name"
+    ],
+    "status": 0,
+    "status_msg": "Success",
+    "timing": "0:00:00.411695",
+    "test_suite_name": "trivial",
+    "values": [
+        "cxx_ring",
+        "ring_usempi",
+        "c_ring",
+        "hello_usempi",
+        "ring_mpifh",
+        "ring_usempif08",
+        "hello_mpifh",
+        "cxx_hello",
+        "hello_usempif08",
+        "c_hello"
+    ]
+}
+````
+
 
 ## <a name="info_runtime"></a>/info/runtime
 
@@ -372,19 +430,32 @@ General information interface currently supports the following:
         "test_run"
     ],
     "search": {
-        "compiler_name": "gnu",
-        "end_timestamp": "2014-10-15 22:00:00",
-        "start_timestamp": "2014-10-15 02:00:00"
+        "end_timestamp": "2015-01-11 01:00:00",
+        "start_timestamp": "2015-01-01 01:00:00",
+        "test_name": "c_hello"
     }
 }
 ````
 
 **Example JSON Output:**
 
-See [/summary](#summary) for the data parameters. They are the same for this view of the data.
+The values are the minimum/average/maximum duration of the test in that give time period.
 
 ````
 {
-    
+    "fields": [
+        "min_duration",
+        "avg_duration",
+        "max_duration"
+    ],
+    "status": 0,
+    "status_msg": "Success",
+    "test_name": "c_hello",
+    "timing": "0:00:00.113664",
+    "values": [
+        "0:00:00",
+        "0:00:01",
+        "0:00:26"
+    ]
 }
 ````

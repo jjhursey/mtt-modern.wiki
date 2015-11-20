@@ -421,9 +421,42 @@ The `values` are the list of unique `test_name` value for the specified `test_su
   * `test_run` Test Run phase only
 * `search`: (**Required**) The search parameters as key/value pairs. The keys must be values returned by [/fields](#fields). The values must be appropriate for that particular key.
   * Timestamp: `end_timestamp` and `start_timestamp` required to be in the `YYYY-MM-DD HH-MM-SS` format. If no timestamp is specified then a 1 year window is selected.
+  * If the phase is `install` then you must specify one or both of `mpi_name` and/or `mpi_version` fields
+  * If the phase is `test_build` then you must specify the `test_suite_name` field
+  * If the phase is `test_run` then you must specify the `test_name` field
 
 **Data Params Example:**
 
+MPI Install phase example:
+````
+{
+    "phases": [
+        "install"
+    ],
+    "search": {
+        "end_timestamp": "2015-01-11 01:00:00",
+        "mpi_name": "ompi-nightly-master",
+        "mpi_version": "dev-641-gc857cc9",
+        "start_timestamp": "2015-01-01 01:00:00"
+    }
+}
+````
+
+Test Build phase example
+````
+{
+    "phases": [
+        "test_build"
+    ],
+    "search": {
+        "end_timestamp": "2015-01-11 01:00:00",
+        "start_timestamp": "2015-01-01 01:00:00",
+        "test_suite_name": "trivial"
+    }
+}
+````
+
+Test Run phase example
 ````
 {
     "phases": [
@@ -441,6 +474,52 @@ The `values` are the list of unique `test_name` value for the specified `test_su
 
 The values are the minimum/average/maximum duration of the test in that give time period.
 
+MPI Install phase example output:
+````
+{
+    "fields": [
+        "min_duration",
+        "avg_duration",
+        "max_duration"
+    ],
+    "search": {
+        "mpi_name": "ompi-nightly-master",
+        "mpi_version": "dev-641-gc857cc9"
+    },
+    "status": 0,
+    "status_msg": "Success",
+    "timing": "0:00:00.013815",
+    "values": [
+        "0:10:33",
+        "0:18:26",
+        "0:26:19"
+    ]
+}
+````
+
+Test build phase example output:
+````
+{
+    "fields": [
+        "min_duration",
+        "avg_duration",
+        "max_duration"
+    ],
+    "search": {
+        "test_suite_name": "trivial"
+    },
+    "status": 0,
+    "status_msg": "Success",
+    "timing": "0:00:00.012598",
+    "values": [
+        "0:00:00",
+        "0:00:02",
+        "0:00:11"
+    ]
+}
+````
+
+Test Run phase example output:
 ````
 {
     "fields": [
@@ -450,7 +529,9 @@ The values are the minimum/average/maximum duration of the test in that give tim
     ],
     "status": 0,
     "status_msg": "Success",
-    "test_name": "c_hello",
+    "search": {
+        "test_name": "c_hello"
+    },
     "timing": "0:00:00.113664",
     "values": [
         "0:00:00",

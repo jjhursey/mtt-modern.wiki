@@ -8,7 +8,7 @@ The server is running at:
 
 The interface is broken into the following parts:
  * [/](#ping) - Ping the server to see if it is running
- * [/serial](#serial) - Request a `client_serial`
+ * [/serial](#serial) - Request a `client_serial` number
  * [/submit](#submit) - Submit data to the server
 
 
@@ -37,4 +37,173 @@ On success:
 Or if the server is not running you will see this text:
 ```text
 Sorry, the MTT Server does not seem to be running!
+```
+
+
+## <a name="serial"></a>/serial
+
+**Title:** Request a `client_serial` number
+
+**URL:** `/serial`
+
+**Method:** POST
+
+**URL Params:** None
+
+**Data Params:**
+
+* Note: The payload is ignored at this time.
+* `serial`: `serial`
+
+**Data Params Example:**
+
+```json
+{
+    "serial": "serial"
+}
+```
+
+**Example JSON Output:**
+
+ * `client_serial` Integer
+
+```json
+{
+    "status": 0,
+    "status_message": "Success",
+    "client_serial": 1234567
+}
+```
+
+
+## <a name="submit"></a>/submit
+
+**Title:** Submit test results to the server
+
+**URL:** `/submit`
+
+**Method:** POST
+
+**URL Params:** None
+
+**Data Params:**
+
+* `metadata`
+   * `client_serial` A valid integer from a previous call to [/serial](#serial)
+   * `hostname` The hostname where the test was run
+   * `local_username` The local username on the host
+   * `mtt_client_version` Version of the client you are running
+   * `phase` One of the following
+      - `"MPI Install"` MPI Install results
+      - `"Test Build"` Test Build results
+      - `"Test Run"` Test Run results
+   * `trial` If this is a _trial_ run.
+      - `0` for `false`
+      - `1` for `true`
+   * `platform_name` Custom name of the platform (e.g., "my-cluster")
+
+
+* `data` (Below are the `data` fields for an `"MPI Install"` `phase`)
+  * **_Notes_**:
+     - Array of submissions all from the same `phase` type (identified in the `metadata`)
+     - All fields are required unless otherwise noted as **Optional**
+     - Unless otherwise enumerated, the string passed is defined by the client as does not need to adhere to any specific format.
+  * `bitness` The bitness of the machine
+     - `"8"` - 8 bit
+     - `"16"` - 16 bit
+     - `"32"` - 32 bit
+     - `"64"` - 64 bit
+     - `"32/64"` - 32/64 bit
+     - `"128"` - 128 bit
+     - `"unknown"` - unknown bitness
+  * `endian` The endianness of the machine
+     - `"little"` or `1` - Little endian
+     - `"big"` or `2` - Big endian
+     - `"unknown"` or `0` - unknown endianness
+  * `vpath_mode` If the code was compiled using a VPATH build
+     - `"relative"` or `1` - relative path
+     - `"absolute"` or `2` - absolute path
+     - `"unnknown"` or `0` - unknown
+  * `platform_hardware` String representation of the hardware (e.g., `"x86_64"`)
+  * `platform_type` String representation of the platform type (e.g., `"linux-rhel6.7-x86_64"`)
+  * `os_name` Common name for the OS (e.g., `"Linux"`)
+  * `os_version` Version information for the OS (e.g., `"Linux 2.6.32-573.12.1.el6.x86_64"`)
+  * `compiler_name` Common name for the compiler (e.g., `"gnu"`)
+  * `compiler_version` Version string for the compiler (e.g., `"4.4.7"`)
+  * `mpi_name` A name for the MPI version (e.g., `"ompi-nightly-v1.10"`)
+  * `mpi_version` Version string reported by MPI (e.g., `"v1.10.2-114-gf3bad94"`)
+  * `configure_arguments` Configure arguments
+  * `start_timestamp` Timestamp when the test started (used to catalog the result)
+     - Format (UTC timezone): `"Mon Apr  4 16:30:35 2016"`
+  * `duration` Time taken in seconds
+     - Format: `"322 seconds"`
+  * `result_message` A string representation of the test result (e.g., `"Success"` or `""Failed; timeout expired (00:10 DD:HH:MM:SS) )"`)
+  * `test_result` A numerical classification of the test result
+     - `"0"` - Failed
+     - `"1"` - Passed
+     - `"2"` - Skipped
+     - `"3"` - Timed out
+     - `"-1"` - unknown
+  * `exit_signal` (I donno, just pass `"-1"`)
+  * `exit_value` The return code of the process (e.g., `"0"`)
+  * (**Optional**) `merge_stdout_stderr` If the output was merged
+      - `0` for `false`
+      - `1` for `true`
+  * (**Optional**) `result_stdout` stdout of the process
+  * (**Optional**) `result_stderr` stderr of the process
+  * (**Optional**) `description` Text description of this test
+  * (**Optional**) `environment` Any environment variables of note (usually this is blank)
+
+**Data Params Example:**
+
+```json
+    "data": [
+        {
+            "bitness": "64",
+            "endian": "little",
+            "vpath_mode": "unknown",
+            "platform_hardware": "x86_64",
+            "platform_type": "linux-rhel6.7-x86_64",
+            "os_name": "Linux",
+            "os_version": "Linux 2.6.32-573.12.1.el6.x86_64",
+            "compiler_name": "gnu",
+            "compiler_version": "4.4.7",
+            "mpi_name": "ompi-nightly-v1.10",
+            "mpi_version": "v1.10.2-114-gf3bad94",
+            "configure_arguments": "CFLAGS=-pipe --enable-picky --enable-debug",
+            "start_timestamp": "Mon Apr  4 16:29:36 2016",
+            "duration": "322 seconds",
+            "result_message": "Success",
+            "test_result": "1",
+            "exit_value": "0",
+            "exit_signal": "-1",
+            "merge_stdout_stderr": "0",
+            "result_stderr": "--- make all -on\n",
+        }
+    ],
+    "metadata": {
+        "client_serial": 12345,
+        "hostname": "node01.mydomain.com",
+        "local_username": "fred",
+        "mtt_client_version": "4.0a1",
+        "phase": "MPI Install",
+        "platform_name": "my-awesome-cluster",
+        "trial": 0
+    }
+}
+```
+
+**Example JSON Output:**
+
+* Below is the output for an `"MPI Install"` `phase`
+  - `submit_id` Integer
+  - `mpi_install_id` Integer
+
+```json
+{
+    "status": 0,
+    "status_message": "Success",
+    "submit_id": 9876,
+    "mpi_install_id": 1234567
+}
 ```

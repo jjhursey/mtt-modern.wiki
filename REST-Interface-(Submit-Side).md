@@ -436,9 +436,9 @@ Below is an example submission for a `"Test Run"` phase with 8 individual result
     "status": 0,
     "status_message": "Success",
     "submit_id": 9876,
-    "ids" => [
+    "ids": [
         {
-            'mpi_install_id' => 187669
+            "mpi_install_id": 187669
         }
     ]
 }
@@ -451,9 +451,9 @@ Below is an example submission for a `"Test Run"` phase with 8 individual result
     "status": 0,
     "status_message": "Success",
     "submit_id": 9876,
-    "ids" => [
+    "ids": [
         {
-            'test_build_id' => 1026192
+            "test_build_id": 1026192
         }
     ]
 }
@@ -466,31 +466,30 @@ Below is an example submission for a `"Test Run"` phase with 8 individual result
     "status": 0,
     "status_message": "Success",
     "submit_id": 9876,
-    "ids" => [
-        'ids' => [
+    "ids": [
         {
-          'test_run_id' => 341604885
+          "test_run_id": 341604885
         },
         {
-          'test_run_id' => 341604886
+          "test_run_id": 341604886
         },
         {
-          'test_run_id' => 341604887
+          "test_run_id": 341604887
         },
         {
-          'test_run_id' => 341604888
+          "test_run_id": 341604888
         },
         {
-          'test_run_id' => 341604889
+          "test_run_id": 341604889
         },
         {
-          'test_run_id' => 341604890
+          "test_run_id": 341604890
         },
         {
-          'test_run_id' => 341604891
+          "test_run_id": 341604891
         },
         {
-          'test_run_id' => 341604892
+          "test_run_id": 341604892
         }
     ]
 }

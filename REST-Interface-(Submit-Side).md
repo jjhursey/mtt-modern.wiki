@@ -119,6 +119,9 @@ Sorry, the MTT Server does not seem to be running!
   * `configure_arguments` Configure arguments
   * `start_timestamp` Timestamp when the test started (used to catalog the result)
      - Format (UTC timezone): `"Mon Apr  4 16:30:35 2016"`
+     - Python examples: ```from datetime import datetime```
+        - ```datetime.utcnow().strftime("%c")```
+        - ```datetime.utcnow().strftime("%a %b %d %H:%M:%S %Y")```
   * `duration` Time taken in seconds
      - Format: `"322 seconds"`
   * `result_message` A string representation of the test result (e.g., `"Success"` or `""Failed; timeout expired (00:10 DD:HH:MM:SS) )"`)

@@ -108,22 +108,6 @@ Sorry, the MTT Server does not seem to be running!
      - Array of submissions all from the same `phase` type (identified in the `metadata`)
      - All fields are required unless otherwise noted as **Optional**
      - Unless otherwise enumerated, the string passed is defined by the client as does not need to adhere to any specific format.
-  * `bitness` The bitness of the machine
-     - `"8"` - 8 bit
-     - `"16"` - 16 bit
-     - `"32"` - 32 bit
-     - `"64"` - 64 bit
-     - `"32/64"` - 32/64 bit
-     - `"128"` - 128 bit
-     - `"unknown"` - unknown bitness
-  * `endian` The endianness of the machine
-     - `"little"` or `1` - Little endian
-     - `"big"` or `2` - Big endian
-     - `"unknown"` or `0` - unknown endianness
-  * `vpath_mode` If the code was compiled using a VPATH build
-     - `"relative"` or `1` - relative path
-     - `"absolute"` or `2` - absolute path
-     - `"unnknown"` or `0` - unknown
   * `platform_hardware` String representation of the hardware (e.g., `"x86_64"`)
   * `platform_type` String representation of the platform type (e.g., `"linux-rhel6.7-x86_64"`)
   * `os_name` Common name for the OS (e.g., `"Linux"`)
@@ -139,13 +123,29 @@ Sorry, the MTT Server does not seem to be running!
      - Format: `"322 seconds"`
   * `result_message` A string representation of the test result (e.g., `"Success"` or `""Failed; timeout expired (00:10 DD:HH:MM:SS) )"`)
   * `test_result` A numerical classification of the test result
-     - `"0"` - Failed
-     - `"1"` - Passed
-     - `"2"` - Skipped
-     - `"3"` - Timed out
-     - `"-1"` - unknown
-  * `exit_signal` (I donno, just pass `"-1"`)
+     - `0` - Failed
+     - `1` - Passed
+     - `2` - Skipped
+     - `3` - Timed out
+     - `-1` - unknown
   * `exit_value` The return code of the process (e.g., `"0"`)
+  * (**Optional**) `exit_signal` (I donno, what this is meant to be) Default `-1`)
+  * (**Optional**) `bitness` The bitness of the machine
+     - `1` - 8 bit
+     - `2` - 16 bit
+     - `4` - 32 bit
+     - `6` - 32/64 bit
+     - `8` - 64 bit
+     - `16` - 128 bit
+     - `"unknown"` - unknown bitness (default)
+  * (**Optional**) `endian` The endianness of the machine
+     - `"little"` or `1` - Little endian
+     - `"big"` or `2` - Big endian
+     - `"unknown"` or `0` - unknown endianness (default)
+  * (**Optional**) `vpath_mode` If the code was compiled using a VPATH build
+     - `"relative"` or `1` - relative path
+     - `"absolute"` or `2` - absolute path
+     - `"unnknown"` or `0` - unknown (default)
   * (**Optional**) `merge_stdout_stderr` If the output was merged
       - `0` for `false`
       - `1` for `true`
@@ -169,10 +169,10 @@ Sorry, the MTT Server does not seem to be running!
   * `duration` (_same as above_)
   * `result_message` (_same as above_)
   * `test_result` (_same as above_)
-  * `exit_signal` (_same as above_)
   * `exit_value` (_same as above_)
   * (**Optional**, but **strongly** recommeded) `mpi_install_id` The ID returned by the previous `"MPI Install"` phase submission.
     - If nothing submitted, then the server will try to look it up. However, it usually just associated it with a dummy row since often not enough information is available to actually find it.
+  * (**Optional**) `exit_signal` (_same as above_)
   * (**Optional**) `merge_stdout_stderr` (_same as above_)
   * (**Optional**) `result_stdout` (_same as above_)
   * (**Optional**) `result_stderr` (_same as above_)
@@ -185,10 +185,6 @@ Sorry, the MTT Server does not seem to be running!
      - All fields are required unless otherwise noted as **Optional**
      - Unless otherwise enumerated, the string passed is defined by the client as does not need to adhere to any specific format.
      - You can submit **more** data than is required. It is often just ignored by the server. 
-  * `launcher` Binary name of what was used to launch the process (e.g., `"mpirun"`)
-  * `resource_manager` String representation of the resource manager used (e.g., `"slurm"`)
-  * `parameters` Breakdown the command line parameters (often we just send `""`, server will try to discover from `command`)
-  * `network` String representation of the network (often we just send `""`, server will try to discover from `command`)
   * `test_name` A name for the test - usually the binary name (e.g., `"hello_c"`)
   * `np` number of processes used
   * `command` The full command line string used
@@ -196,10 +192,14 @@ Sorry, the MTT Server does not seem to be running!
   * `duration` (_same as above_)
   * `result_message` (_same as above_)
   * `test_result` (_same as above_)
-  * `exit_signal` (_same as above_)
   * `exit_value` (_same as above_)
   * (**Optional**, but **strongly** recommeded) `test_build_id` The ID returned by the previous `"Test Build"` phase submission.
     - If nothing submitted, then the server will try to look it up. However, it usually just associated it with a dummy row since often not enough information is available to actually find it.
+  * (**Optional**) `exit_signal` (_same as above_)
+  * (**Optional**) `launcher` Binary name of what was used to launch the process (e.g., `"mpirun"`)
+  * (**Optional**) `resource_manager` String representation of the resource manager used (e.g., `"slurm"`)
+  * (**Optional**) `parameters` Breakdown the command line parameters (often we just send `""`, server will try to discover from `command`)
+  * (**Optional**) `network` String representation of the network (often we just send `""`, server will try to discover from `command`)
   * (**Optional**) `merge_stdout_stderr` (_same as above_)
   * (**Optional**) `result_stdout` (_same as above_)
   * (**Optional**) `result_stderr` (_same as above_)
@@ -222,7 +222,7 @@ Below is an example submission for a `"MPI Install"` phase
 ```json
     "data": [
         {
-            "bitness": "64",
+            "bitness": 8,
             "endian": "little",
             "vpath_mode": "unknown",
             "platform_hardware": "x86_64",
@@ -237,10 +237,9 @@ Below is an example submission for a `"MPI Install"` phase
             "start_timestamp": "Mon Apr  4 16:29:36 2016",
             "duration": "322 seconds",
             "result_message": "Success",
-            "test_result": "1",
-            "exit_value": "0",
-            "exit_signal": "-1",
-            "merge_stdout_stderr": "0",
+            "test_result": 1,
+            "exit_value": 0,
+            "merge_stdout_stderr": 0,
             "result_stderr": "--- make all -on\n",
         }
     ],
@@ -267,10 +266,9 @@ Below is an example submission for a `"Test Build"` phase
             "start_timestamp": "Mon Apr  4 16:34:59 2016",
             "duration": "1 seconds",
             "result_message": "Success",
-            "test_result": "1",
-            "exit_value": "0",
-            "exit_signal": "-1",
-            "mpi_install_id": "187669"
+            "test_result": 1,
+            "exit_value": 0,
+            "mpi_install_id": 187669
         }
     ],
     "metadata": {
@@ -300,152 +298,110 @@ Below is an example submission for a `"Test Run"` phase with 8 individual result
             "start_timestamp": "Mon Apr  4 16:35:07 2016",
             "duration": "14 seconds",
             "result_message": "Failed; timeout expired (00:10 DD:HH:MM:SS) )",
-            "test_result": "3",
+            "test_result": 3,
             "exit_value": 0,
-            "exit_signal": -1,
             "result_stderr": null,
             "result_stdout": "Killed by signal 15.\r\nKilled by signal 15.\rMTT killed mpirun via SIGTERM",
-            "test_build_id": "1026192"
+            "test_build_id": 1026192
         },
         {
             "command": "mpirun --host flux1,flux2 -np 2 --mca oob_tcp_if_include eth1 --mca btl_tcp_if_include 192.168.1.0/16 --prefix /home/jjhursey/work/mtt/mtt-scratch/installs/QpR3/install ./c_hello ",
             "description": null,
             "duration": "24 seconds",
             "environment": "",
-            "exit_signal": -1,
             "exit_value": 0,
-            "launcher": "mpirun",
-            "network": "",
             "np": "2",
-            "parameters": "",
-            "resource_manager": "none",
             "result_message": "Failed; timeout expired (00:10 DD:HH:MM:SS) )",
             "result_stderr": null,
             "result_stdout": "Abort is in progress...hit ctrl-c again within 5 seconds to forcibly terminate\n\nKilled by signal 15.\rMTT killed mpirun via 2 SIGKILLs",
             "start_timestamp": "Mon Apr  4 16:35:24 2016",
-            "test_build_id": "1026192",
+            "test_build_id": 1026192,
             "test_name": "c_hello",
-            "test_result": "3"
+            "test_result": 3
         },
         {
             "command": "mpirun --host flux1,flux2 -np 2 --mca oob_tcp_if_include eth1 --mca btl_tcp_if_include 192.168.1.0/16 --prefix /home/jjhursey/work/mtt/mtt-scratch/installs/QpR3/install ./cxx_hello ",
-            "description": null,
             "duration": "12 seconds",
-            "environment": "",
-            "exit_signal": -1,
             "exit_value": 0,
             "launcher": "mpirun",
-            "network": "",
             "np": "2",
-            "parameters": "",
-            "resource_manager": "none",
             "result_message": "Failed; timeout expired (00:10 DD:HH:MM:SS) )",
             "result_stderr": null,
             "result_stdout": "MTT killed mpirun via SIGTERM",
             "start_timestamp": "Mon Apr  4 16:35:50 2016",
-            "test_build_id": "1026192",
+            "test_build_id": 1026192,
             "test_name": "cxx_hello",
-            "test_result": "3"
+            "test_result": 3
         },
         {
             "command": "mpirun --host flux1,flux2 -np 2 --mca oob_tcp_if_include eth1 --mca btl_tcp_if_include 192.168.1.0/16 --prefix /home/jjhursey/work/mtt/mtt-scratch/installs/QpR3/install ./ring_mpifh ",
-            "description": null,
             "duration": "12 seconds",
-            "environment": "",
-            "exit_signal": -1,
             "exit_value": 0,
             "launcher": "mpirun",
-            "network": "",
             "np": "2",
-            "parameters": "",
-            "resource_manager": "none",
             "result_message": "Failed; timeout expired (00:10 DD:HH:MM:SS) )",
             "result_stderr": null,
             "result_stdout": "MTT killed mpirun via SIGTERM",
             "start_timestamp": "Mon Apr  4 16:36:04 2016",
-            "test_build_id": "1026192",
+            "test_build_id": 1026192,
             "test_name": "ring_mpifh",
-            "test_result": "3"
+            "test_result": 3
         },
         {
             "command": "mpirun --host flux1,flux2 -np 2 --mca oob_tcp_if_include eth1 --mca btl_tcp_if_include 192.168.1.0/16 --prefix /home/jjhursey/work/mtt/mtt-scratch/installs/QpR3/install ./ring_usempi ",
-            "description": null,
             "duration": "4 seconds",
-            "environment": "",
-            "exit_signal": -1,
             "exit_value": 0,
-            "launcher": "mpirun",
-            "network": "",
             "np": "2",
-            "parameters": "",
-            "resource_manager": "none",
             "result_message": "Passed",
             "result_stderr": null,
             "result_stdout": "",
             "start_timestamp": "Mon Apr  4 16:36:19 2016",
-            "test_build_id": "1026192",
+            "test_build_id": 1026192,
             "test_name": "ring_usempi",
-            "test_result": "1"
+            "test_result": 1
         },
         {
             "command": "mpirun --host flux1,flux2 -np 2 --mca oob_tcp_if_include eth1 --mca btl_tcp_if_include 192.168.1.0/16 --prefix /home/jjhursey/work/mtt/mtt-scratch/installs/QpR3/install ./c_ring ",
-            "description": null,
             "duration": "2 seconds",
-            "environment": "",
-            "exit_signal": -1,
             "exit_value": 0,
             "launcher": "mpirun",
-            "network": "",
             "np": "2",
-            "parameters": "",
-            "resource_manager": "none",
             "result_message": "Passed",
             "result_stderr": null,
             "result_stdout": "",
             "start_timestamp": "Mon Apr  4 16:36:23 2016",
-            "test_build_id": "1026192",
+            "test_build_id": 1026192,
             "test_name": "c_ring",
-            "test_result": "1"
+            "test_result": 1
         },
         {
             "command": "mpirun --host flux1,flux2 -np 2 --mca oob_tcp_if_include eth1 --mca btl_tcp_if_include 192.168.1.0/16 --prefix /home/jjhursey/work/mtt/mtt-scratch/installs/QpR3/install ./hello_mpifh ",
-            "description": null,
             "duration": "2 seconds",
-            "environment": "",
             "exit_signal": -1,
             "exit_value": 0,
             "launcher": "mpirun",
-            "network": "",
             "np": "2",
-            "parameters": "",
-            "resource_manager": "none",
             "result_message": "Passed",
             "result_stderr": null,
             "result_stdout": " Hello, Fortran mpif.h world, I am            0  of            2\n Hello, Fortran mpif.h world, I am            1  of            2\n",
             "start_timestamp": "Mon Apr  4 16:36:25 2016",
-            "test_build_id": "1026192",
+            "test_build_id": 1026192,
             "test_name": "hello_mpifh",
-            "test_result": "1"
+            "test_result": 1
         },
         {
             "command": "mpirun --host flux1,flux2 -np 2 --mca oob_tcp_if_include eth1 --mca btl_tcp_if_include 192.168.1.0/16 --prefix /home/jjhursey/work/mtt/mtt-scratch/installs/QpR3/install ./cxx_ring ",
-            "description": null,
             "duration": "2 seconds",
-            "environment": "",
-            "exit_signal": -1,
             "exit_value": 0,
             "launcher": "mpirun",
-            "network": "",
             "np": "2",
-            "parameters": "",
-            "resource_manager": "none",
             "result_message": "Passed",
             "result_stderr": null,
             "result_stdout": "",
             "start_timestamp": "Mon Apr  4 16:36:27 2016",
-            "test_build_id": "1026192",
+            "test_build_id": 1026192,
             "test_name": "cxx_ring",
-            "test_result": "1"
+            "test_result": 1
         }
     ],
     "metadata": {

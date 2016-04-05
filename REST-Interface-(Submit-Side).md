@@ -122,8 +122,6 @@ Sorry, the MTT Server does not seem to be running!
      - Python examples: ```from datetime import datetime```
         - ```datetime.utcnow().strftime("%c")```
         - ```datetime.utcnow().strftime("%a %b %d %H:%M:%S %Y")```
-  * `duration` Time taken in seconds
-     - Format: `"322 seconds"`
   * `result_message` A string representation of the test result (e.g., `"Success"` or `""Failed; timeout expired (00:10 DD:HH:MM:SS) )"`)
   * `test_result` A numerical classification of the test result
      - `0` - Failed
@@ -132,6 +130,10 @@ Sorry, the MTT Server does not seem to be running!
      - `3` - Timed out
      - `-1` - unknown
   * `exit_value` The return code of the process (e.g., `"0"`)
+  * (**Optional**) `duration` Time taken interval
+     - [See PostgreSQL Formatting](http://www.postgresql.org/docs/9.1/static/datatype-datetime.html)
+     - Example: `"322 seconds"`
+     - Default: `"0 seconds"`
   * (**Optional**) `exit_signal` (I donno, what this is meant to be) Default `-1`)
   * (**Optional**) `bitness` The bitness of the machine
      - `1` - 8 bit
@@ -169,12 +171,12 @@ Sorry, the MTT Server does not seem to be running!
     - Usually this matches with whatever you submitted for `"MPI Install"` phase
   * `suite_name` A name for the test suite (e.g., `"trivial"`)
   * `start_timestamp` (_same as above_)
-  * `duration` (_same as above_)
   * `result_message` (_same as above_)
   * `test_result` (_same as above_)
   * `exit_value` (_same as above_)
   * (**Optional**, but **strongly** recommeded) `mpi_install_id` The ID returned by the previous `"MPI Install"` phase submission.
     - If nothing submitted, then the server will try to look it up. However, it usually just associated it with a dummy row since often not enough information is available to actually find it.
+  * (**Optional**) `duration` (_same as above_)
   * (**Optional**) `exit_signal` (_same as above_)
   * (**Optional**) `merge_stdout_stderr` (_same as above_)
   * (**Optional**) `result_stdout` (_same as above_)
@@ -192,12 +194,12 @@ Sorry, the MTT Server does not seem to be running!
   * `np` number of processes used
   * `command` The full command line string used
   * `start_timestamp` (_same as above_)
-  * `duration` (_same as above_)
   * `result_message` (_same as above_)
   * `test_result` (_same as above_)
   * `exit_value` (_same as above_)
   * (**Optional**, but **strongly** recommeded) `test_build_id` The ID returned by the previous `"Test Build"` phase submission.
     - If nothing submitted, then the server will try to look it up. However, it usually just associated it with a dummy row since often not enough information is available to actually find it.
+  * (**Optional**) `duration` (_same as above_)
   * (**Optional**) `exit_signal` (_same as above_)
   * (**Optional**) `launcher` Binary name of what was used to launch the process (e.g., `"mpirun"`)
   * (**Optional**) `resource_manager` String representation of the resource manager used (e.g., `"slurm"`)
